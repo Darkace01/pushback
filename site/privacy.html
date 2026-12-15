@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pushback · Privacy policy</title>
+    <meta name="description" content="How the Pushback desktop app handles your GitHub token, local data and network requests." />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="img/icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .policy { max-width: 760px; margin: 0 auto; padding: 96px 24px 64px; line-height: 1.65; }
+      .policy h1 { font-size: 2.2rem; margin: 0 0 8px; }
+      .policy h2 { font-size: 1.3rem; margin: 40px 0 12px; }
+      .policy p, .policy li { margin: 0 0 12px; }
+      .policy ul { padding-left: 22px; }
+      .policy code { font-family: 'JetBrains Mono', monospace; font-size: 0.92em; }
+      .policy .meta { opacity: 0.7; }
+      .policy a { color: inherit; text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <main class="policy">
+      <p><a href="index.html">← Pushback</a></p>
+      <h1>Pushback privacy policy</h1>
+      <p class="meta">Effective 15 December 2026. Applies to the Pushback desktop app for Windows, macOS and Linux, and to the Pushback website.</p>
+
+      <h2>Summary</h2>
+      <p>Pushback is a desktop app that shows your GitHub repositories, Actions runs, pull requests and related activity. It has no accounts with us, no analytics, no telemetry, no crash reporting and no advertising. Pushback does not run a server that receives your data. The app talks to GitHub (or to your GitHub Enterprise host) and to nothing else, except where listed in <a href="#transmissions">Network requests</a>.</p>
+
+      <h2 id="access">GitHub data the app accesses</h2>
+      <p>To work, Pushback uses a GitHub token that you provide, either a personal access token you paste in or your existing GitHub CLI login. With that token, the app reads the data your token can see, which can include:</p>
+      <ul>
+        <li>repositories, branches, tags, releases and commit history;</li>
+        <li>workflow runs, jobs, logs and deployments;</li>
+        <li>pull requests, their diffs, reviews and comments, and issues;</li>
+        <li>notifications and the review inbox;</li>
+        <li>Dependabot, code-scanning and secret-scanning alerts, and GitHub Packages.</li>
+      </ul>
+      <p>When you trigger an action in the app, such as re-running or cancelling a workflow, dispatching a workflow, commenting, creating or merging a pull request, or cleaning up branches, the app sends that change to GitHub using your token. The app only makes these requests because you asked it to.</p>
+      <p>What GitHub does with its own data is covered by <a href="https://docs.github.com/site-policy/privacy-policies/github-privacy-statement" target="_blank" rel="noopener">GitHub's privacy statement</a>.</p>
+
+      <h2 id="credentials">How credentials are stored</h2>
+      <ul>
+        <li><strong>Personal access token.</strong> When you save a token, Pushback first checks it against GitHub, then stores it encrypted with your operating system's secure storage: DPAPI on Windows, the Keychain on macOS, and libsecret on Linux. The encrypted value is written to a file in the app's data folder (see <a href="#persistence">Data stored on your device</a>). If the operating system cannot provide encryption, Pushback refuses to save the token.</li>
+        <li><strong>Additional accounts.</strong> Tokens for extra accounts, such as GitHub Enterprise Server, are stored the same way, as one encrypted file.</li>
+        <li><strong>GitHub CLI login.</strong> If you have no saved token, Pushback runs <code>gh auth token</code> to use your existing GitHub CLI login. Pushback keeps that token in memory while the app runs. It does not write it to disk.</li>
+        <li>Tokens are never shown in the app's interface, are not part of the settings that the app's windows receive, and are never included in exported dashboards.</li>
+      </ul>
+
+      <h2 id="persistence">Data stored on your device</h2>
+      <p>Pushback keeps its data in a folder on your computer: <code>%APPDATA%\Pushback</code> on Windows, <code>~/Library/Application Support/Pushback</code> on macOS, or <code>~/.config/Pushback</code> on Linux. It holds:</p>
+      <ul>
+        <li><code>settings.json</code>: your preferences, dashboards, tracked repositories, saved searches, notification rules, the list of accounts (names and hosts, never tokens), and the paths of any local clone folders you link;</li>
+        <li><code>events.json</code>: your activity history, limited to the 300 most recent entries;</li>
+        <li><code>token.bin</code> and <code>accounts.bin</code>: your encrypted tokens.</li>
+      </ul>
+      <p>GitHub responses are cached in memory while the app runs so that it can refresh efficiently. They are not written to disk and are discarded when the app closes. Pushback reads the git repositories in folders you link, to show their status, diffs and history. It does not copy them or upload them anywhere.</p>
+
+      <h2 id="retention">Retention and deletion</h2>
+      <ul>
+        <li>Settings and history stay on your device until you change or delete them. Pushback never deletes them on its own, except that the oldest activity-history entries are dropped once there are more than 300.</li>
+        <li>You can clear the activity history from inside the app.</li>
+        <li>Removing a saved token (Settings, Account) deletes its encrypted file. Removing an additional account deletes its token.</li>
+        <li>To delete everything Pushback stores on your device, quit the app and delete the data folder listed above. Uninstalling the app may not remove that folder.</li>
+        <li>To revoke a token's access to GitHub, delete it at <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">github.com/settings/tokens</a>.</li>
+      </ul>
+
+      <h2 id="transmissions">Network requests</h2>
+      <p>Pushback sends network requests only to the following:</p>
+      <ul>
+        <li><strong>GitHub API</strong> (<code>api.github.com</code>, or the API host of your GitHub Enterprise server). These requests carry your token and cover the reading and writing described above.</li>
+        <li><strong>GitHub's own content hosts</strong>: avatars from <code>github.com</code>, and images from <code>raw.githubusercontent.com</code> that appear in the repositories you view. These are plain public requests without your token.</li>
+        <li><strong>Update checks</strong>: Pushback checks GitHub Releases for new versions and downloads an update when you allow it.</li>
+        <li><strong>Git remotes</strong>: when you fetch or push from a linked clone, git contacts that remote using your own git credentials.</li>
+        <li><strong>Links you open</strong>: these open in your default web browser, outside Pushback.</li>
+      </ul>
+      <p>Notifications are shown by your operating system and are not sent anywhere. Pushback does not send your data to its author or to any third party for analytics, advertising or crash reporting.</p>
+
+      <h2 id="controls">Your controls</h2>
+      <ul>
+        <li>Choose the token scopes you grant. Pushback needs the <code>repo</code> and <code>workflow</code> scopes for its main features, and you can use a fine-grained token limited to the repositories you want.</li>
+        <li>Use your GitHub CLI login instead of a saved token, or remove a saved token at any time.</li>
+        <li>Stop tracking repositories, remove additional accounts, unlink local folders, turn notifications off, and clear the activity history.</li>
+        <li>Export a dashboard to share it. Exports contain its widgets and layout only, never a token or a local folder path.</li>
+        <li>Revoke a token at any time on GitHub, which stops Pushback from reading or changing data with it.</li>
+      </ul>
+
+      <h2>Children</h2>
+      <p>Pushback is not directed at children under 13, and we do not knowingly collect information from them.</p>
+
+      <h2>Website</h2>
+      <p>The Pushback website is a static page. It loads fonts from Google Fonts, which may log your IP address with Google. The site does not set cookies or use analytics of its own.</p>
+
+      <h2>Changes to this policy</h2>
+      <p>If this policy changes, the new version will be published on this page with an updated effective date. This address stays the same.</p>
+
+      <h2>Contact</h2>
+      <p>For questions about this policy or the app's data handling, open an issue at <a href="https://github.com/Darkace01/pushback/issues/new/choose" target="_blank" rel="noopener">github.com/Darkace01/pushback</a>.</p>
+    </main>
+  </body>
+</html>
